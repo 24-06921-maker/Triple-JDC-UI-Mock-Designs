@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12264A"><title>Backup · Triple JDC</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body><main><h1>Backup and restore</h1><p class="sub" id="s"></p><div class="card"><div class="hd"><h2>Saved backups</h2><button class="btn y" id="b">Back up now</button></div><div id="l"></div></div></main><script src="app.js"></script><script>shell("bak",true);
+
+const B=()=>LS("jdc.backups")||["Dec 7, 2026, 11:00 PM","Dec 6, 2026, 11:00 PM"];
+const S=()=>{$("#s").innerHTML='Last backup: '+B()[0]+' <span class="b ok">Successful</span>';$("#l").innerHTML=B().map((d,i)=>`<div class="row"><div><b>${d}</b><div class="mut">All data</div></div><div class="r"><button class="btn g" data-i="${i}">Restore</button></div></div>`).join("")};S();
+$("#b").onclick=()=>{LS("jdc.backups",[new Date().toLocaleString("en-PH",{dateStyle:"medium",timeStyle:"short"}),...B()].slice(0,30));S();toast("Backup saved")};
+$("#l").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined&&confirm("Restore the backup from "+B()[i]+"? Current data will be replaced."))toast("Restored (demo)")}
+</script></body></html>

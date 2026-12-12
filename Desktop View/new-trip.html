@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12264A"><title>New trip · Triple JDC</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body><main><h1>New trip</h1><p class="sub">Fill in the trip. Net income updates as you type.</p><form id="f" class="card" novalidate><div class="g" id="g"></div><div class="bar" id="bar"></div><div class="acts"><a class="btn g" href="dashboard.html">Cancel</a><button class="btn">Save trip</button></div></form></main><script src="app.js"></script><script>shell("trip",false);
+
+const F=[["customer","Customer name","text"],["contact","Contact no.","tel"],["pickup","Pickup location","text"],["drop","Delivery address","text"],["date","Date","date",today()],["type","Booking type","sel",["Lalamove","Direct"]],["pay","Payment","sel",["Cash","GCash"]],["start","Odometer start","number",""],["end","Odometer end","number",""],["rate","Fuel cost per km (₱)","number",10],["fare","Fare (₱)","number",""],["tip","Tip (₱)","number",0],["toll","Toll / RFID (₱)","number",0],["entry","Entry fees (₱)","number",0],["food","Food and others (₱)","number",0],["other","Other deductions (₱)","number",0]];
+const fl=LS("jdc.fleet")||FLEET;
+$("#g").innerHTML=F.map(([k,l,t,v])=>`<div class="fld"><label for="${k}">${l}</label>${t=="sel"?`<select id="${k}">${v.map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="${k}" type="${t}" value="${v??""}" ${t=="number"?'min="0" inputmode="decimal"':""} ${k=="date"?'max="'+today()+'"':""}>`}<small class="err"></small></div>`).join("")+`<div class="fld"><label for="drv">Driver / truck</label><select id="drv">${fl.map(p=>`<option>${p.name} / ${p.truck}</option>`).join("")}</select></div>`;
+const v=k=>+$("#"+k).value||0,C=()=>calc({start:v("start"),end:v("end"),rate:v("rate"),type:$("#type").value,fare:v("fare"),tip:v("tip"),other:v("toll")+v("entry")+v("food")+v("other")});
+const upd=()=>{const c=C();$("#bar").innerHTML=`<span>Distance <b>${c.km} km</b></span><span>Fuel <b>${peso(c.fuel)}</b></span><span>Commission <b>${peso(c.com)}</b></span><span class="net">Net <b>${peso(c.net)}</b></span>`};
+$("#f").oninput=upd;upd();
+$("#f").onsubmit=e=>{e.preventDefault();let ok=1;document.querySelectorAll(".err").forEach(x=>x.textContent="");
+const bad=(k,m)=>{$("#"+k).parentNode.querySelector(".err").textContent=m;ok=0};
+if(!$("#customer").value.trim())bad("customer","Enter the customer name.");
+if(!$("#drop").value.trim())bad("drop","Enter the delivery address.");
+if($("#contact").value&&!/^09\d{9}$/.test($("#contact").value))bad("contact","Enter 11 digits starting with 09.");
+if(v("fare")<=0)bad("fare","Enter the fare amount.");
+if($("#end").value===""||v("end")<v("start"))bad("end","Enter a value not lower than the start reading.");
+if(!ok)return;const c=C();
+LS("jdc.trips",[{id:Date.now(),date:$("#date").value,customer:$("#customer").value.trim(),type:$("#type").value,km:c.km,fare:v("fare"),com:c.com,tip:v("tip"),exp:c.exp,net:c.net,sync:+navigator.onLine},...trips()]);
+toast("Trip saved");setTimeout(()=>location.href="records.html",700)}
+</script></body></html>

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12264A"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="phone.css"><title>S-08 Mobile Home · Triple JDC</title></head><body><div class="fig"><div class="phone"><div class="screen"><div class="sb"><span>9:41</span><span>5G ▂▄▆ 100%</span></div>
+<div class="body"><p class="mut">Hello, Liza</p><h1>Today</h1><p class="mut" id="d" style="margin-bottom:14px"></p>
+<div class="card hero"><span>Net today</span><b id="net"></b></div>
+<div class="card kpi"><span class="mut">Trips</span><b id="n"></b></div>
+<div class="trip sec"><span>Today's trips</span><button class="btn s" id="sync" type="button">Sync now</button></div><div id="l"></div>
+<a class="btn" href="mobile-new-trip.html">＋ New Trip</a></div>
+<nav class="tabs" aria-label="Main"><a class="on" href="mobile-home.html"><span>⌂</span>Home</a><a href="mobile-new-trip.html"><span>＋</span>New trip</a></nav></div></div>
+<p class="cap">Figure 21.8 Mockup S-08, Mobile Home. Unsynced entries are labeled in words, not by color alone.</p></div>
+<script src="app.js"></script><script>
+function draw(){const T=trips(),d=T.map(t=>t.date).sort().pop(),D=T.filter(t=>t.date==d);$("#d").textContent=d?fdate(d):"No trips yet";$("#net").textContent=peso(sum(D,"net"));$("#n").textContent=D.length;
+$("#l").innerHTML=D.map(t=>`<div class="card trip"><div><b>${esc(t.type)}, ${t.km} km</b><small>${esc(t.customer)}</small></div><span class="b ${t.sync?"ok":"wait"}">${t.sync?"✓ Synced":"⏳ Pending sync"}</span></div>`).join("")||'<p class="mut">No trips today. Tap New Trip to add one.</p>';$("#sync").hidden=D.every(t=>t.sync)}
+$("#sync").onclick=()=>{LS("jdc.trips",trips().map(t=>({...t,sync:1})));draw();const e=document.createElement("div");e.className="toast";e.textContent="All trips synced";$(".screen").append(e);setTimeout(()=>e.remove(),2000)};draw()</script></body></html>
